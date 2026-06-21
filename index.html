@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1a1e">
+<title>Mi Compra</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================================
+   BASE
+   ============================================================ */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:auto;min-height:100%}
+body{
+  background:#1a1a1e;
+  font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;
+  color:#fff;font-size:15px;
+  min-height:100vh;
+}
+.em{
+  font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;
+  font-style:normal;line-height:1;
+}
+.wallpaper{
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 55% 35% at 15% 8%, rgba(28,60,110,0.55) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 45% at 88% 15%, rgba(20,50,100,0.4) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 90%, rgba(15,40,80,0.5) 0%, transparent 70%),
+    #1a1a1e;
+  z-index:0;
+}
+
+/* ============================================================
+   APP SHELL — scrolls naturally with the page
+   ============================================================ */
+.app{
+  position:relative;z-index:1;
+  max-width:420px;margin:0 auto;
+  padding-bottom:30px;
+}
+
+/* ============================================================
+   GLASS CARDS
+   ============================================================ */
+.glass{
+  background:rgba(255,255,255,0.06);
+  backdrop-filter:blur(30px) saturate(1.4);
+  -webkit-backdrop-filter:blur(30px) saturate(1.4);
+  border:0.5px solid rgba(255,255,255,0.13);
+  border-radius:20px;
+  box-shadow:0 6px 28px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.07) inset;
+}
+.glass-sm{
+  background:rgba(255,255,255,0.055);
+  backdrop-filter:blur(20px) saturate(1.3);
+  -webkit-backdrop-filter:blur(20px) saturate(1.3);
+  border:0.5px solid rgba(255,255,255,0.10);
+  border-radius:14px;
+  box-shadow:0 2px 14px rgba(0,0,0,0.35);
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+.tabs{
+  display:flex;gap:7px;
+  padding:10px 13px 7px;
+  flex-shrink:0;
+}
+.tab{
+  flex:1;padding:8px 4px;
+  border:0.5px solid rgba(255,255,255,0.10);
+  border-radius:13px;
+  background:rgba(255,255,255,0.04);
+  color:rgba(255,255,255,0.38);
+  font-size:11px;font-weight:500;
+  cursor:pointer;text-align:center;
+  transition:all .2s;font-family:inherit;
+  -webkit-appearance:none;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.tab-icon{font-size:20px;line-height:1}
+.tab.active{
+  background:rgba(16,185,129,0.22);
+  border-color:rgba(16,185,129,0.5) !important;
+  color:#fff;
+}
+
+/* ============================================================
+   TASA BCV BAR
+   ============================================================ */
+.tasa-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,0.04);
+  border:0.5px solid rgba(255,255,255,0.08);
+  border-radius:11px;
+  padding:6px 12px;
+  margin:0 13px 6px;
+  flex-shrink:0;
+}
+.tasa-left{display:flex;align-items:center;gap:6px}
+.tasa-label{font-size:11px;color:rgba(255,255,255,0.35)}
+.tasa-val{font-size:12px;font-weight:600;color:rgba(255,255,255,0.7)}
+.tasa-date{font-size:10px;color:rgba(255,255,255,0.22)}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+.tasa-loading{animation:pulse 1.2s infinite;color:rgba(74,158,255,0.6);font-size:11px}
+
+/* ============================================================
+   PAGES — normal flow, whole screen scrolls together
+   ============================================================ */
+.page{display:none}
+.page.active{display:block}
+
+/* ============================================================
+   COMPRA PAGE LAYOUT — everything flows, page scrolls naturally
+   ============================================================ */
+.compra-top{padding:0 13px 0}
+.compra-mid{padding:0 13px}
+.compra-bot{padding:5px 13px 14px}
+
+/* ============================================================
+   ADD CARD
+   ============================================================ */
+.add-card{padding:11px 13px 11px;margin-bottom:7px}
+.add-card-header{
+  display:flex;align-items:center;gap:9px;
+  margin-bottom:9px;
+  cursor:default;
+}
+.add-card-icon{
+  width:30px;height:30px;border-radius:9px;
+  background:rgba(16,185,129,0.2);
+  border:0.5px solid rgba(16,185,129,0.35);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;
+}
+.add-card-title{font-size:13px;font-weight:600;color:#fff}
+
+/* Name input with emoji bubble */
+.name-field{margin-bottom:8px}
+.field-label{
+  display:block;font-size:10px;color:rgba(255,255,255,0.35);
+  font-weight:600;letter-spacing:0.07em;text-transform:uppercase;
+  margin-bottom:5px;
+}
+.name-inp-wrap{position:relative}
+.emoji-bubble{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  width:28px;height:28px;border-radius:8px;
+  background:rgba(255,255,255,0.07);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;pointer-events:none;
+  transition:opacity .2s;opacity:0;
+}
+.name-inp-wrap input{
+  background:rgba(255,255,255,0.06);
+  border:0.5px solid rgba(255,255,255,0.12);
+  border-radius:12px;padding:11px 12px;
+  font-family:inherit;font-size:16px;color:#fff;
+  outline:none;width:100%;transition:all .2s;-webkit-appearance:none;
+}
+.name-inp-wrap input.has-emoji{padding-left:47px}
+.name-inp-wrap input::placeholder{color:rgba(255,255,255,0.2)}
+.name-inp-wrap input:focus{
+  border-color:rgba(16,185,129,0.6);
+  background:rgba(16,185,129,0.07);
+  box-shadow:0 0 0 3px rgba(16,185,129,0.1);
+}
+
+/* Unit selector */
+.unit-section{margin-bottom:8px}
+.unit-row{display:flex;gap:5px}
+.unit-btn{
+  flex:1;padding:6px 2px;
+  background:rgba(255,255,255,0.05);
+  border:0.5px solid rgba(255,255,255,0.10);
+  border-radius:10px;
+  color:rgba(255,255,255,0.35);
+  font-family:inherit;font-size:12px;font-weight:700;
+  cursor:pointer;text-align:center;
+  transition:all .18s;-webkit-appearance:none;line-height:1.3;
+}
+.unit-btn .unit-sub{
+  font-size:8px;font-weight:400;
+  color:rgba(255,255,255,0.2);display:block;margin-top:1px;
+}
+.unit-btn.active{
+  background:rgba(16,185,129,0.22);
+  border-color:rgba(16,185,129,0.55) !important;
+  color:#fff;
+}
+.unit-btn.active .unit-sub{color:rgba(255,255,255,0.45)}
+.unit-btn:active{transform:scale(0.94)}
+
+/* Qty + price row */
+.qty-price-row{display:flex;gap:8px;margin-bottom:8px}
+.mini-field{flex:1;display:flex;flex-direction:column;gap:5px}
+.mini-field-inner{position:relative}
+.mini-field-icon{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  font-size:12px;color:rgba(255,255,255,0.25);pointer-events:none;
+}
+.mini-field input{
+  background:rgba(255,255,255,0.06);
+  border:0.5px solid rgba(255,255,255,0.12);
+  border-radius:11px;padding:10px 10px 10px 25px;
+  font-family:inherit;font-size:15px;color:#fff;
+  outline:none;width:100%;-webkit-appearance:none;transition:all .2s;
+}
+.mini-field input::placeholder{color:rgba(255,255,255,0.2)}
+.mini-field input:focus{
+  border-color:rgba(16,185,129,0.6);
+  background:rgba(16,185,129,0.07);
+  box-shadow:0 0 0 3px rgba(16,185,129,0.1);
+}
+
+/* IVA toggle */
+.iva-row{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:8px;padding:0 2px;
+}
+.iva-label{font-size:11px;color:rgba(255,255,255,0.4)}
+.iva-toggle{
+  display:flex;align-items:center;gap:7px;cursor:pointer;
+}
+.iva-toggle-text{font-size:11px;color:rgba(255,255,255,0.35)}
+.toggle-track{
+  width:34px;height:20px;border-radius:10px;
+  background:rgba(255,255,255,0.1);
+  border:0.5px solid rgba(255,255,255,0.12);
+  position:relative;transition:background .2s;cursor:pointer;
+}
+.toggle-track.on{background:rgba(16,185,129,0.75);border-color:rgba(16,185,129,0.55)}
+.toggle-thumb{
+  position:absolute;top:2px;left:2px;
+  width:16px;height:16px;border-radius:50%;
+  background:#fff;transition:transform .2s;
+  box-shadow:0 1px 4px rgba(0,0,0,0.3);
+}
+.toggle-track.on .toggle-thumb{transform:translateX(14px)}
+
+/* Add button */
+.btn-add{
+  width:100%;padding:12px;
+  background:linear-gradient(135deg,#059669,#10b981);
+  color:#fff;border:none;border-radius:12px;
+  font-family:inherit;font-size:16px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:transform .15s,opacity .15s;
+  box-shadow:0 3px 16px rgba(16,185,129,0.4);
+  -webkit-appearance:none;
+}
+.btn-add:active{transform:scale(0.97);opacity:0.88}
+
+/* ============================================================
+   PRODUCT LIST (middle scrollable)
+   ============================================================ */
+.list-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 3px;margin-bottom:7px;
+}
+.list-count{font-size:12px;color:rgba(255,255,255,0.3)}
+.btn-clear{
+  background:none;border:none;cursor:pointer;
+  font-size:12px;color:rgba(220,70,70,0.6);font-family:inherit;
+}
+.item-list{display:flex;flex-direction:column;gap:7px;padding-bottom:4px}
+
+.empty-state{
+  text-align:center;padding:20px 20px;
+  color:rgba(255,255,255,0.18);
+}
+.empty-icon{font-size:36px;margin-bottom:8px}
+.empty-text{font-size:13px;line-height:1.6}
+
+.item{
+  padding:11px 13px;
+  display:flex;align-items:center;gap:10px;
+  animation:pop .2s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop{
+  from{opacity:0;transform:scale(0.95) translateY(-5px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+.item-emoji{font-size:24px;flex-shrink:0;width:28px;text-align:center;line-height:1}
+.item-check{
+  width:25px;height:25px;border-radius:50%;flex-shrink:0;
+  border:1.5px solid rgba(255,255,255,0.2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:13px;color:transparent;
+  transition:all .2s;user-select:none;-webkit-user-select:none;font-weight:700;
+}
+.item.done .item-check{
+  background:rgba(80,200,120,0.18);
+  border-color:rgba(80,200,120,0.6);
+  color:rgba(80,200,120,0.9);
+}
+.item.done .item-name,
+.item.done .item-detail{opacity:0.28;text-decoration:line-through}
+.item.done .item-emoji{opacity:0.3}
+.item-info{flex:1;min-width:0}
+.item-name{font-size:15px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-detail{font-size:11px;color:rgba(255,255,255,0.33);margin-top:2px}
+.item-price{font-size:15px;font-weight:600;color:#fff;flex-shrink:0;letter-spacing:-0.3px}
+.item-del{
+  background:none;border:none;cursor:pointer;
+  color:rgba(255,255,255,0.2);font-size:20px;
+  padding:2px 4px;border-radius:7px;flex-shrink:0;
+  line-height:1;-webkit-appearance:none;
+}
+.item-del:active{color:rgba(220,70,70,0.9)}
+
+/* ============================================================
+   TOTAL CARD (bottom fixed)
+   ============================================================ */
+.total-card{padding:11px 15px 10px;margin-bottom:7px}
+.total-rows{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.total-row{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;color:rgba(255,255,255,0.35);
+}
+.tr-name{display:flex;align-items:center;gap:6px;overflow:hidden}
+.tr-em{font-size:13px;flex-shrink:0;line-height:1}
+.tr-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.total-row span:last-child{color:rgba(255,255,255,0.6);flex-shrink:0;margin-left:6px}
+.sep{height:0.5px;background:rgba(255,255,255,0.09);margin:4px 0}
+
+.total-main{display:flex;justify-content:space-between;align-items:center}
+.total-label{font-size:14px;color:rgba(255,255,255,0.5);font-weight:500}
+.total-num{font-size:34px;font-weight:700;letter-spacing:-1.5px;color:#34d399}
+.total-bs{
+  display:flex;align-items:center;justify-content:flex-end;gap:5px;
+  margin-top:3px;
+}
+.total-bs-label{font-size:11px;font-weight:300;color:rgba(255,255,255,0.3)}
+.total-bs-val{font-size:13px;font-weight:300;color:rgba(255,255,255,0.42);letter-spacing:-0.1px}
+
+.total-meta{
+  display:flex;align-items:center;gap:5px;
+  margin-top:7px;font-size:11px;color:rgba(255,255,255,0.25);
+}
+.meta-dot{width:4px;height:4px;border-radius:50%;background:rgba(74,158,255,0.5);flex-shrink:0}
+
+.btn-pay{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,#15803d,#22c55e);
+  color:#fff;border:none;border-radius:15px;
+  font-family:inherit;font-size:17px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .15s,opacity .15s,filter .25s;
+  box-shadow:0 5px 22px rgba(34,197,94,0.38);
+  -webkit-appearance:none;
+}
+.btn-pay:disabled{opacity:0.28;cursor:not-allowed;filter:saturate(0.2)}
+.btn-pay:not(:disabled):active{transform:scale(0.97)}
+
+/* ============================================================
+   SUCCESS OVERLAY (PayPal style, pure JS animation)
+   ============================================================ */
+.success-overlay{
+  position:fixed;inset:0;z-index:200;
+  display:none;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:rgba(10,12,18,0.97);padding:30px;
+}
+.success-overlay.active{display:flex}
+.s-ring{width:88px;height:88px;flex-shrink:0}
+.s-ring svg{width:88px;height:88px;overflow:visible}
+.s-circle-bg{fill:none;stroke:rgba(34,197,94,0.12);stroke-width:3}
+.s-circle{fill:none;stroke:#22c55e;stroke-width:3;stroke-linecap:round}
+.s-check{fill:none;stroke:#22c55e;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.s-amount{font-size:44px;font-weight:700;color:#fff;letter-spacing:-1.5px;margin-top:26px;opacity:0;transform:translateY(8px)}
+.s-label{font-size:15px;color:rgba(255,255,255,0.42);margin-top:8px;opacity:0;transform:translateY(8px)}
+.s-detail{font-size:12px;color:rgba(255,255,255,0.22);margin-top:4px;opacity:0;transform:translateY(8px)}
+.s-btn{
+  margin-top:40px;width:100%;max-width:250px;padding:15px;
+  background:#22c55e;border:none;border-radius:13px;
+  color:#fff;font-family:inherit;font-size:16px;font-weight:600;
+  cursor:pointer;-webkit-appearance:none;
+  opacity:0;transform:translateY(8px);
+}
+.s-btn:active{transform:scale(0.97) !important}
+
+/* ============================================================
+   HISTORIAL
+   ============================================================ */
+.hist-scroll{
+  padding:4px 13px 14px;
+}
+.hist-list{display:flex;flex-direction:column;gap:10px}
+.hist-empty{
+  text-align:center;padding:50px 20px;
+  color:rgba(255,255,255,0.2);
+}
+.hist-empty-icon{font-size:38px;margin-bottom:12px}
+.hist-card{padding:14px}
+.hist-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:9px}
+.hist-left{display:flex;flex-direction:column;gap:2px}
+.hist-fecha{font-size:13px;font-weight:600;color:rgba(255,255,255,0.6)}
+.hist-hora{font-size:10px;color:rgba(255,255,255,0.25)}
+.hist-total-num{font-size:19px;font-weight:700;color:#34d399}
+.hist-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:9px}
+.hist-tag{
+  display:flex;align-items:center;gap:4px;
+  background:rgba(255,255,255,0.055);
+  border:0.5px solid rgba(255,255,255,0.09);
+  border-radius:7px;padding:3px 8px;
+  font-size:11px;color:rgba(255,255,255,0.45);
+}
+.hist-tag-em{font-size:12px;line-height:1}
+.hist-sep{height:0.5px;background:rgba(255,255,255,0.07);margin:2px 0 9px}
+.hist-footer{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.hist-count{font-size:11px;color:rgba(255,255,255,0.28)}
+.hist-btns{display:flex;gap:6px}
+.btn-repeat{
+  background:rgba(16,185,129,0.14);
+  border:0.5px solid rgba(16,185,129,0.32);
+  border-radius:9px;padding:6px 11px;
+  color:#34d399;font-size:11px;font-weight:500;
+  cursor:pointer;font-family:inherit;-webkit-appearance:none;
+}
+.btn-del-hist{
+  background:rgba(220,70,70,0.1);
+  border:0.5px solid rgba(220,70,70,0.25);
+  border-radius:9px;padding:6px 11px;
+  color:rgba(220,70,70,0.7);font-size:11px;font-weight:500;
+  cursor:pointer;font-family:inherit;-webkit-appearance:none;
+}
+
+/* ============================================================
+   MODAL — edit prices before repeating
+   ============================================================ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:300;
+  display:none;align-items:flex-end;justify-content:center;
+  background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;pointer-events:none;transition:opacity .25s ease;
+}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal-sheet{
+  width:100%;max-width:420px;
+  background:#1e1e26;
+  border-radius:22px 22px 0 0;
+  padding:0 0 36px;
+  transform:translateY(100%);
+  transition:transform .35s cubic-bezier(.32,1,.5,1);
+  max-height:85vh;overflow-y:auto;
+  border-top:0.5px solid rgba(255,255,255,0.1);
+}
+.modal-overlay.show .modal-sheet{transform:translateY(0)}
+.modal-handle{width:34px;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);margin:11px auto 0}
+.modal-header{padding:14px 17px 13px;border-bottom:0.5px solid rgba(255,255,255,0.07)}
+.modal-title{font-size:15px;font-weight:600;color:#fff}
+.modal-sub{font-size:11px;color:rgba(255,255,255,0.35);margin-top:3px}
+.modal-items{padding:10px 14px;display:flex;flex-direction:column;gap:7px}
+.modal-item{
+  background:rgba(255,255,255,0.04);
+  border:0.5px solid rgba(255,255,255,0.09);
+  border-radius:13px;padding:11px 13px;
+  display:flex;align-items:center;gap:9px;
+}
+.modal-item-emoji{font-size:20px;flex-shrink:0;width:26px;text-align:center;line-height:1}
+.modal-item-info{flex:1;min-width:0}
+.modal-item-name{font-size:13px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-item-qty{font-size:10px;color:rgba(255,255,255,0.3);margin-top:1px}
+.modal-item-price{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.price-prefix{font-size:13px;color:rgba(255,255,255,0.4);font-weight:500}
+.modal-price-inp{
+  background:rgba(255,255,255,0.07);
+  border:0.5px solid rgba(255,255,255,0.15);
+  border-radius:9px;padding:7px 9px;
+  font-family:inherit;font-size:14px;font-weight:600;color:#fff;
+  outline:none;width:74px;text-align:right;-webkit-appearance:none;
+}
+.modal-price-inp:focus{border-color:rgba(16,185,129,0.6);background:rgba(16,185,129,0.08)}
+.modal-footer{padding:12px 14px 0;display:flex;gap:9px}
+.btn-modal-cancel{
+  flex:1;padding:13px;
+  background:rgba(255,255,255,0.06);
+  border:0.5px solid rgba(255,255,255,0.1);
+  border-radius:12px;color:rgba(255,255,255,0.6);
+  font-family:inherit;font-size:14px;font-weight:500;
+  cursor:pointer;-webkit-appearance:none;
+}
+.btn-modal-ok{
+  flex:2;padding:13px;
+  background:linear-gradient(135deg,#059669,#10b981);
+  border:none;border-radius:12px;color:#fff;
+  font-family:inherit;font-size:14px;font-weight:600;
+  cursor:pointer;-webkit-appearance:none;
+}
+.btn-modal-ok:active{transform:scale(0.97)}
+
+</style>
+<script>
+/* ============================================================
+   FIX: Android WebView no mide bien 100vh.
+   Esto mide la altura REAL de la pantalla y la guarda en --vh.
+   Se ejecuta YA (antes de pintar nada) y de nuevo si rota/cambia.
+   ============================================================ */
+function setRealVH(){
+  var vh=window.innerHeight*0.01;
+  document.documentElement.style.setProperty('--vh',vh+'px');
+}
+setRealVH();
+window.addEventListener('resize',setRealVH);
+window.addEventListener('orientationchange',setRealVH);
+</script>
+</head>
+<body>
+<div class="wallpaper"></div>
+
+<!-- ============================================================
+     SUCCESS OVERLAY
+     ============================================================ -->
+<div class="success-overlay" id="successOverlay">
+  <div class="s-ring">
+    <svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
+      <circle class="s-circle-bg" cx="44" cy="44" r="38"/>
+      <circle id="sCircle" class="s-circle" cx="44" cy="44" r="38"
+        transform="rotate(-90 44 44)"
+        stroke-dasharray="244" stroke-dashoffset="244"/>
+      <polyline id="sCheck" class="s-check"
+        points="26,45 39,58 62,31"
+        stroke-dasharray="52" stroke-dashoffset="52" opacity="0"/>
+    </svg>
+  </div>
+  <div class="s-amount" id="sAmount">$0.00</div>
+  <div class="s-label">Compra completada</div>
+  <div class="s-detail" id="sDetail">0 productos guardados</div>
+  <button class="s-btn" onclick="closeSuccess()">Listo</button>
+</div>
+
+<!-- ============================================================
+     MODAL — edit prices
+     ============================================================ -->
+<div class="modal-overlay" id="modalOverlay" onclick="modalBgClick(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">Editar precios</div>
+      <div class="modal-sub">Actualiza antes de cargar la lista</div>
+    </div>
+    <div class="modal-items" id="modalItems"></div>
+    <div class="modal-footer">
+      <button class="btn-modal-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-modal-ok" onclick="confirmarRepetir()">Cargar lista</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     APP
+     ============================================================ -->
+<div class="app">
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('compra')" id="tab-compra">
+      <span class="tab-icon em">&#x1F6D2;</span>Compra
+    </button>
+    <button class="tab" onclick="showPage('historial')" id="tab-historial">
+      <span class="tab-icon em">&#x1F4CB;</span>Historial
+    </button>
+  </div>
+
+  <!-- TASA BCV -->
+  <div class="tasa-bar" id="tasaBar">
+    <div class="tasa-left">
+      <span class="em" style="font-size:14px">&#x1F1FB;&#x1F1EA;</span>
+      <span class="tasa-label">BCV</span>
+      <span class="tasa-val" id="tasaVal"><span class="tasa-loading">buscando...</span></span>
+      <span class="tasa-date" id="tasaDate"></span>
+    </div>
+  </div>
+
+  <!-- PAGE: COMPRA -->
+  <div class="page active" id="page-compra">
+
+    <!-- TOP: form -->
+    <div class="compra-top">
+      <div class="glass add-card">
+        <div class="add-card-header">
+          <div class="add-card-icon em">&#x1F6D2;</div>
+          <div class="add-card-title">Agregar producto</div>
+        </div>
+
+        <div class="name-field">
+          <label class="field-label">Producto</label>
+          <div class="name-inp-wrap">
+            <div class="emoji-bubble em" id="emojiPreview"></div>
+            <input id="inp-name" type="text"
+              placeholder="Ej: Carne, Leche, Arroz..."
+              oninput="onNameInput()"
+              autocomplete="off" autocorrect="off" spellcheck="false"/>
+          </div>
+        </div>
+
+        <div class="unit-section">
+          <label class="field-label">Medida</label>
+          <div class="unit-row">
+            <button class="unit-btn active" id="ubtn-und" onclick="setUnit('und')">Und<span class="unit-sub">unidad</span></button>
+            <button class="unit-btn" id="ubtn-kg" onclick="setUnit('kg')">kg<span class="unit-sub">kilo</span></button>
+          </div>
+        </div>
+
+        <div class="qty-price-row">
+          <div class="mini-field">
+            <label class="field-label" id="qty-label">Cantidad</label>
+            <div class="mini-field-inner">
+              <span class="mini-field-icon">#</span>
+              <input id="inp-qty" type="number" placeholder="1" min="0.01" step="1" inputmode="numeric"/>
+            </div>
+          </div>
+          <div class="mini-field">
+            <label class="field-label" id="price-label">Precio unit.</label>
+            <div class="mini-field-inner">
+              <span class="mini-field-icon">$</span>
+              <input id="inp-price" type="number" placeholder="0.00" min="0" step="0.01" inputmode="decimal"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- IVA TOGGLE -->
+        <div class="iva-row">
+          <span class="iva-label">Incluir IVA (16%)</span>
+          <div class="iva-toggle" id="ivaToggleBtn">
+            <span class="iva-toggle-text" id="ivaText">No</span>
+            <div class="toggle-track" id="ivaTrack">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-add" onclick="addItem()">+ &nbsp;Agregar a la lista</button>
+      </div>
+    </div>
+
+    <!-- MID: scrollable list -->
+    <div class="compra-mid">
+      <div class="list-top">
+        <span class="list-count" id="listCount">0 productos</span>
+        <button class="btn-clear" onclick="clearAll()">Vaciar lista</button>
+      </div>
+      <div class="item-list" id="itemList">
+        <div class="glass-sm empty-state">
+          <div class="empty-icon em">&#x1F6D2;</div>
+          <div class="empty-text">Aun no hay productos.<br>Agrega el primero arriba.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOT: total + pay -->
+    <div class="compra-bot">
+      <div class="glass total-card">
+        <div class="total-main">
+          <span class="total-label">Total</span>
+          <span class="total-num" id="totalNum">$0.00</span>
+        </div>
+        <div class="total-bs" id="totalBsWrap" style="display:none">
+          <span class="total-bs-label">Bs.</span>
+          <span class="total-bs-val" id="totalBsVal">0,00</span>
+        </div>
+        <div class="total-meta">
+          <div class="meta-dot"></div>
+          <span id="metaText">Agrega productos para comenzar</span>
+        </div>
+      </div>
+      <button class="btn-pay" id="btnPay" onclick="finalizarCompra()" disabled>
+        &#10003;&nbsp;&nbsp;Finalizar Compra
+      </button>
+    </div>
+  </div>
+
+  <!-- PAGE: HISTORIAL -->
+  <div class="page" id="page-historial">
+    <div class="hist-scroll">
+      <div id="histContent">
+        <div class="hist-empty">
+          <div class="hist-empty-icon em">&#x1F4CB;</div>
+          <div>Aun no hay compras.<br>Finaliza tu primera compra<br>para verla aqui.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+/* ============================================================
+   EMOJI MAP — confirmed emojis only, cart as fallback
+   ============================================================ */
+var EMOJIS=[
+  {e:'\uD83E\uDD55',k:['zanahoria']},
+  {e:'\uD83E\uDD54',k:['papa','patata']},
+  {e:'\uD83E\uDDC5',k:['cebolla']},
+  {e:'\uD83E\uDDC4',k:['ajo']},
+  {e:'\uD83C\uDF45',k:['tomate','jitomate']},
+  {e:'\uD83E\uDD66',k:['brocoli','broccoli']},
+  {e:'\uD83E\uDD6C',k:['lechuga','espinaca']},
+  {e:'\uD83C\uDF3D',k:['maiz','elote','choclo']},
+  {e:'\uD83C\uDF46',k:['berenjena']},
+  {e:'\uD83E\uDD52',k:['pepino']},
+  {e:'\uD83C\uDF3F',k:['cilantro','perejil','oregano','tomillo','albahaca']},
+  {e:'\uD83C\uDF4B',k:['limon','lima']},
+  {e:'\uD83C\uDF4A',k:['naranja','mandarina']},
+  {e:'\uD83C\uDF4C',k:['cambur','banana','banano','platano','guineo']},
+  {e:'\uD83C\uDF4E',k:['manzana']},
+  {e:'\uD83C\uDF47',k:['uva']},
+  {e:'\uD83C\uDF53',k:['fresa','frutilla']},
+  {e:'\uD83E\uDD6D',k:['mango']},
+  {e:'\uD83C\uDF4D',k:['pina']},
+  {e:'\uD83E\uDD65',k:['coco']},
+  {e:'\uD83C\uDF48',k:['melon','sandia']},
+  {e:'\uD83E\uDD51',k:['aguacate','palta']},
+  {e:'\uD83E\uDD5A',k:['huevo']},
+  {e:'\uD83E\uDD5B',k:['leche']},
+  {e:'\uD83E\uDDC0',k:['queso']},
+  {e:'\uD83E\uDDE8',k:['mantequilla','manteca']},
+  {e:'\uD83C\uDF68',k:['yogur','yogurt']},
+  {e:'\uD83C\uDF57',k:['pollo','pechuga','muslo']},
+  {e:'\uD83E\uDD69',k:['carne','res','bistec','chuleta','lomo','cerdo','cochino','mortadela','pernil']},
+  {e:'\uD83D\uDC1F',k:['pescado','atun','salmon','sardina','tilapia']},
+  {e:'\uD83E\uDD90',k:['camaron']},
+  {e:'\uD83E\uDD53',k:['tocineta','tocino','jamon','salchicha']},
+  {e:'\uD83C\uDF5E',k:['pan','baguette']},
+  {e:'\uD83E\uDED3',k:['arepa','bollo']},
+  {e:'\uD83C\uDF5A',k:['arroz','harina','maizena','maicena']},
+  {e:'\uD83E\uDEB8',k:['caraotas','frijol','lentejas','garbanzo']},
+  {e:'\uD83C\uDF5D',k:['pasta','fideos','espagueti','tallarines']},
+  {e:'\uD83E\uDEB4',k:['avena','cereal','granola']},
+  {e:'\uD83E\uDDC2',k:['sal','pimienta','sazon','adobo']},
+  {e:'\uD83C\uDF6C',k:['azucar','panela']},
+  {e:'\u2615',k:['cafe']},
+  {e:'\uD83C\uDF75',k:['manzanilla']},
+  {e:'\uD83D\uDCA7',k:['agua']},
+  {e:'\uD83C\uDF7A',k:['cerveza','malta']},
+  {e:'\uD83C\uDF6B',k:['chocolate']},
+  {e:'\uD83C\uDF6A',k:['galleta','bizcocho']},
+  {e:'\uD83E\uDD5C',k:['mani','nuez','almendra']},
+  {e:'\uD83E\uDDFB',k:['papel','servilleta']},
+  {e:'\uD83E\uDDF9',k:['escoba','trapero','mopa']},
+];
+var EMOJI_FALLBACK='\uD83D\uDED2'; // cart
+
+/* products that default to kg */
+var KG_KEYS=['carne','res','bistec','chuleta','lomo','cerdo','cochino',
+  'pollo','pechuga','muslo','pescado','atun','salmon','sardina','tilapia',
+  'camaron','jamon','queso','tocineta','mortadela','pernil'];
+
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+
+function getEmoji(name){
+  var n=norm(name);
+  for(var i=0;i<EMOJIS.length;i++)
+    for(var j=0;j<EMOJIS[i].k.length;j++)
+      if(n.indexOf(norm(EMOJIS[i].k[j]))>=0) return EMOJIS[i].e;
+  return EMOJI_FALLBACK;
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+var items=[];
+var historial=[];
+var modalItems=[];
+var currentUnit='und';
+var ivaOn=false;
+var tasaActual=null;
+var IVA=0.16;
+
+/* ============================================================
+   LOCALSTORAGE
+   ============================================================ */
+function saveHist(){try{localStorage.setItem('mc_hist',JSON.stringify(historial));}catch(e){}}
+function loadHist(){try{var d=localStorage.getItem('mc_hist');if(d)historial=JSON.parse(d);}catch(e){historial=[];}}
+
+/* ============================================================
+   UNIT SELECTOR
+   ============================================================ */
+function setUnit(u){
+  currentUnit=u;
+  ['und','kg'].forEach(function(x){
+    var b=document.getElementById('ubtn-'+x);
+    if(b) b.classList.toggle('active',x===u);
+  });
+  var ql=document.getElementById('qty-label');
+  var pl=document.getElementById('price-label');
+  var qi=document.getElementById('inp-qty');
+  if(u==='kg'){
+    if(ql) ql.textContent='Kilos';
+    if(pl) pl.textContent='Precio x kg';
+    if(qi){qi.placeholder='1.0';qi.step='0.1';qi.inputMode='decimal';}
+  } else {
+    if(ql) ql.textContent='Cantidad';
+    if(pl) pl.textContent='Precio unit.';
+    if(qi){qi.placeholder='1';qi.step='1';qi.inputMode='numeric';}
+  }
+}
+
+/* ============================================================
+   IVA TOGGLE
+   ============================================================ */
+function toggleIva(){
+  ivaOn=!ivaOn;
+  var track=document.getElementById('ivaTrack');
+  var text=document.getElementById('ivaText');
+  if(track) track.classList.toggle('on',ivaOn);
+  if(text) text.textContent=ivaOn?'Si':'No';
+}
+// Attach with both click and touchend so it fires reliably in Android WebView
+(function attachIvaToggle(){
+  var btn=document.getElementById('ivaToggleBtn');
+  if(!btn) return;
+  var lastFire=0;
+  function fire(e){
+    var now=Date.now();
+    if(now-lastFire<300) return; // avoid double-fire from click+touchend
+    lastFire=now;
+    if(e&&e.preventDefault) e.preventDefault();
+    toggleIva();
+  }
+  btn.addEventListener('click',fire);
+  btn.addEventListener('touchend',fire,{passive:false});
+})();
+
+/* ============================================================
+   NAME INPUT — emoji preview (no auto unit change)
+   ============================================================ */
+function onNameInput(){
+  var val=document.getElementById('inp-name').value.trim();
+  var ep=document.getElementById('emojiPreview');
+  var inp=document.getElementById('inp-name');
+  if(val){
+    ep.textContent=getEmoji(val);
+    ep.style.opacity='1';
+    inp.classList.add('has-emoji');
+  } else {
+    ep.style.opacity='0';
+    inp.classList.remove('has-emoji');
+  }
+}
+
+/* ============================================================
+   MATH HELPERS
+   ============================================================ */
+function f(n){return parseFloat(n).toFixed(2)}
+function fBs(n){return n.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2})}
+
+function calcSubtotal(qty,price,unit){
+  return unit==='kg' ? qty*price : qty*price;
+}
+function applyIva(subtotal,withIva){
+  return withIva ? subtotal*(1+IVA) : subtotal;
+}
+function fmtDet(qty,price,unit,subtotal,withIva){
+  var base=unit==='kg'
+    ? qty+'kg x $'+f(price)+'/kg'
+    : (qty>1 ? qty+' x $'+f(price) : '$'+f(price));
+  if(withIva) return base+' + IVA = $'+f(applyIva(subtotal,true));
+  if(unit==='und'&&qty===1) return '$'+f(price);
+  return base+' = $'+f(subtotal);
+}
+function fmtName(name,qty,unit){
+  if(unit==='kg') return name+' '+qty+'kg';
+  if(qty>1) return name+' x'+qty;
+  return name;
+}
+
+/* ============================================================
+   ADD / DELETE / TOGGLE ITEMS
+   ============================================================ */
+function addItem(){
+  var name=document.getElementById('inp-name').value.trim();
+  var rawQ=parseFloat(document.getElementById('inp-qty').value);
+  var qty=isNaN(rawQ)?1:Math.max(0.01,rawQ);
+  if(currentUnit==='und') qty=Math.max(1,Math.round(qty));
+  var price=parseFloat(document.getElementById('inp-price').value)||0;
+  if(!name) return;
+  var sub=calcSubtotal(qty,price,currentUnit);
+  var total=applyIva(sub,ivaOn);
+  items.push({
+    id:Date.now(),name:name,qty:qty,price:price,
+    unit:currentUnit,sub:sub,total:total,
+    iva:ivaOn,emoji:getEmoji(name),done:false
+  });
+  document.getElementById('inp-name').value='';
+  document.getElementById('inp-qty').value='';
+  document.getElementById('inp-price').value='';
+  document.getElementById('emojiPreview').style.opacity='0';
+  document.getElementById('inp-name').classList.remove('has-emoji');
+  // Reset IVA off after each item (user chooses per item)
+  if(ivaOn){ivaOn=false;var t=document.getElementById('ivaTrack');var tx=document.getElementById('ivaText');if(t)t.classList.remove('on');if(tx)tx.textContent='No';}
+  render();
+  document.getElementById('inp-name').focus();
+}
+
+function delItem(id){items=items.filter(function(i){return i.id!==id});render()}
+function toggleItem(id){var it=items.find(function(i){return i.id===id});if(it){it.done=!it.done;render();}}
+function clearAll(){if(!items.length)return;items=[];render()}
+
+/* ============================================================
+   FINALIZE PURCHASE
+   ============================================================ */
+function finalizarCompra(){
+  if(!items.length) return;
+  var total=items.reduce(function(s,i){return s+i.total},0);
+  var now=new Date();
+  var M=['enero','febrero','marzo','abril','mayo','junio','julio',
+         'agosto','septiembre','octubre','noviembre','diciembre'];
+  historial.unshift({
+    id:Date.now(),
+    fecha:now.getDate()+' de '+M[now.getMonth()]+' de '+now.getFullYear(),
+    hora:now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0'),
+    items:items.slice(),total:total
+  });
+  saveHist();
+  document.getElementById('sAmount').textContent='$'+f(total);
+  document.getElementById('sDetail').textContent=
+    items.length+' producto'+(items.length!==1?'s':'')+' guardados';
+  items=[];render();renderHistorial();
+  showSuccess();
+}
+
+/* ============================================================
+   SUCCESS ANIMATION (pure JS, no CSS animations)
+   ============================================================ */
+function showSuccess(){
+  var ov=document.getElementById('successOverlay');
+  var circle=document.getElementById('sCircle');
+  var check=document.getElementById('sCheck');
+  var amount=document.getElementById('sAmount');
+  var label=ov.querySelector('.s-label');
+  var detail=document.getElementById('sDetail');
+  var btn=ov.querySelector('.s-btn');
+  // Reset SVG
+  circle.setAttribute('stroke-dashoffset','244');
+  check.setAttribute('stroke-dashoffset','52');
+  check.setAttribute('opacity','0');
+  // Reset text
+  [amount,label,detail,btn].forEach(function(el){
+    el.style.transition='none';
+    el.style.opacity='0';
+    el.style.transform='translateY(8px)';
+  });
+  ov.classList.add('active');
+  // Animate circle
+  setTimeout(function(){ animPath(circle,244,0,580); },60);
+  // Animate check (starts on first frame so no dot appears)
+  setTimeout(function(){ animPathFade(check,52,0,300); },580);
+  // Fade in text elements
+  function fadeIn(el,delay){
+    setTimeout(function(){
+      el.style.transition='opacity .32s ease, transform .32s ease';
+      el.style.opacity='1';el.style.transform='translateY(0)';
+    },delay);
+  }
+  fadeIn(amount,760);
+  fadeIn(label,920);
+  fadeIn(detail,1020);
+  fadeIn(btn,1140);
+}
+
+function animPath(el,from,to,dur){
+  var start=null;
+  (function step(ts){
+    if(!start) start=ts;
+    var p=Math.min((ts-start)/dur,1);
+    var e=1-Math.pow(1-p,3);
+    el.setAttribute('stroke-dashoffset',from+(to-from)*e);
+    if(p<1) requestAnimationFrame(step);
+  })(performance.now());
+}
+
+function animPathFade(el,from,to,dur){
+  var start=null;var first=true;
+  (function step(ts){
+    if(!start) start=ts;
+    if(first){el.setAttribute('stroke-dashoffset',String(from));el.setAttribute('opacity','1');first=false;}
+    var p=Math.min((ts-start)/dur,1);
+    var e=1-Math.pow(1-p,3);
+    el.setAttribute('stroke-dashoffset',from+(to-from)*e);
+    if(p<1) requestAnimationFrame(step);
+  })(performance.now());
+}
+
+function closeSuccess(){
+  document.getElementById('successOverlay').classList.remove('active');
+}
+
+/* ============================================================
+   RENDER — product list + totals
+   ============================================================ */
+function render(){
+  var list=document.getElementById('itemList');
+  var totEl=document.getElementById('totalNum');
+  var cntEl=document.getElementById('listCount');
+  var metEl=document.getElementById('metaText');
+  var btn=document.getElementById('btnPay');
+
+  var total=items.reduce(function(s,i){return s+i.total},0);
+  var done=items.filter(function(i){return i.done}).length;
+  cntEl.textContent=items.length+' producto'+(items.length!==1?'s':'');
+  totEl.textContent='$'+f(total);
+  btn.disabled=items.length===0;
+
+  if(!items.length){
+    list.innerHTML='<div class="glass-sm empty-state">'+
+      '<div class="empty-icon em">&#x1F6D2;</div>'+
+      '<div class="empty-text">Aun no hay productos.<br>Agrega el primero arriba.</div></div>';
+    metEl.textContent='Agrega productos para comenzar';
+    updateTotalBs(0);
+    return;
+  }
+
+  list.innerHTML=items.map(function(it){
+    var u=it.unit||'und';
+    var det=fmtDet(it.qty,it.price,u,it.sub,it.iva);
+    return '<div class="glass-sm item'+(it.done?' done':'')+'">'+
+      '<div class="item-emoji em">'+it.emoji+'</div>'+
+      '<div class="item-check" onclick="toggleItem('+it.id+')">\u2713</div>'+
+      '<div class="item-info">'+
+        '<div class="item-name">'+fmtName(it.name,it.qty,u)+'</div>'+
+        '<div class="item-detail">'+det+'</div>'+
+      '</div>'+
+      '<div class="item-price">$'+f(it.total)+'</div>'+
+      '<button class="item-del" onclick="delItem('+it.id+')">\xD7</button>'+
+    '</div>';
+  }).join('');
+
+  var pend=items.filter(function(i){return !i.done}).reduce(function(s,i){return s+i.total},0);
+  metEl.textContent=done>0
+    ?(done+' marcado'+(done!==1?'s':'')+' - $'+f(pend)+' pendiente')
+    :(items.length+' producto'+(items.length!==1?'s':'')+' en la lista');
+
+  updateTotalBs(total);
+}
+
+/* ============================================================
+   BOLIVARES TOTAL
+   ============================================================ */
+function updateTotalBs(total){
+  var wrap=document.getElementById('totalBsWrap');
+  var val=document.getElementById('totalBsVal');
+  if(!wrap||!val) return;
+  if(tasaActual&&tasaActual>0&&total>0){
+    wrap.style.display='flex';
+    val.textContent=fBs(total*tasaActual)+' Bs.';
+  } else {
+    wrap.style.display='none';
+  }
+}
+
+/* ============================================================
+   TASA BCV — auto fetch, always show last known
+   ============================================================ */
+function fetchTasa(){
+  var hoy=new Date().toISOString().slice(0,10);
+  // 1) Show last known rate immediately (works offline)
+  var cached=null;
+  try{cached=JSON.parse(localStorage.getItem('mc_tasa')||'null');}catch(e){}
+  if(cached&&cached.tasa>0){
+    tasaActual=cached.tasa;
+    renderTasa(cached.tasa,cached.fecha);
+  } else {
+    var v=document.getElementById('tasaVal');
+    if(v) v.innerHTML='<span class="tasa-loading">buscando...</span>';
+  }
+  // 2) Try to fetch a fresh rate from public, no-key, CORS-open BCV sources.
+  // Try each source in order; first one that works wins.
+  tryBcvSource(0,hoy,cached);
+}
+
+var BCV_SOURCES=[
+  {
+    url:'https://rates.dolarvzla.com/bcv/current.json',
+    parse:function(d){ return d && (d.rate||d.price||d.tasa); }
+  },
+  {
+    url:'https://pydolarve.org/api/v2/dollar?page=bcv',
+    parse:function(d){
+      if(!d) return null;
+      if(d.monitors&&d.monitors.bcv) return d.monitors.bcv.price;
+      return d.price||null;
+    }
+  },
+  {
+    url:'https://ve.dolarapi.com/v1/dolares/oficial',
+    parse:function(d){ return d && d.promedio; }
+  }
+];
+
+function tryBcvSource(idx,hoy,cached){
+  if(idx>=BCV_SOURCES.length) return; // all failed, cached value already shown
+  var src=BCV_SOURCES[idx];
+  fetch(src.url,{method:'GET'})
+    .then(function(r){return r.json()})
+    .then(function(data){
+      var num=src.parse(data);
+      num=parseFloat(num);
+      if(!isNaN(num)&&num>10&&num<999999){
+        tasaActual=num;
+        try{localStorage.setItem('mc_tasa',JSON.stringify({tasa:num,fecha:hoy}));}catch(e){}
+        renderTasa(num,hoy);
+      } else {
+        tryBcvSource(idx+1,hoy,cached);
+      }
+    })
+    .catch(function(){
+      tryBcvSource(idx+1,hoy,cached);
+    });
+}
+
+function renderTasa(tasa,fecha){
+  var v=document.getElementById('tasaVal');
+  var d=document.getElementById('tasaDate');
+  if(v) v.innerHTML='<span>Bs. '+tasa.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span>';
+  if(d){
+    var hoy=new Date().toISOString().slice(0,10);
+    d.textContent=fecha===hoy?'hoy':'al '+fecha.slice(8)+'/'+fecha.slice(5,7);
+  }
+  // Refresh bolivar total if items exist
+  var total=items.reduce(function(s,i){return s+i.total},0);
+  updateTotalBs(total);
+}
+
+/* ============================================================
+   HISTORIAL
+   ============================================================ */
+function renderHistorial(){
+  var el=document.getElementById('histContent');
+  if(!historial.length){
+    el.innerHTML='<div class="hist-empty">'+
+      '<div class="hist-empty-icon em">&#x1F4CB;</div>'+
+      '<div>Aun no hay compras.<br>Finaliza tu primera compra<br>para verla aqui.</div></div>';
+    return;
+  }
+  el.innerHTML='<div class="hist-list">'+historial.map(function(h,idx){
+    var tags=h.items.slice(0,7).map(function(it){
+      return '<div class="hist-tag"><span class="hist-tag-em em">'+it.emoji+'</span>'+it.name+'</div>';
+    }).join('');
+    var mas=h.items.length>7?'<div class="hist-tag">+'+(h.items.length-7)+' mas</div>':'';
+    return '<div class="glass-sm hist-card">'+
+      '<div class="hist-head">'+
+        '<div class="hist-left">'+
+          '<div class="hist-fecha">'+h.fecha+'</div>'+
+          '<div class="hist-hora">'+h.hora+'</div>'+
+        '</div>'+
+        '<div class="hist-total-num">$'+f(h.total)+'</div>'+
+      '</div>'+
+      '<div class="hist-tags">'+tags+mas+'</div>'+
+      '<div class="hist-sep"></div>'+
+      '<div class="hist-footer">'+
+        '<span class="hist-count">'+h.items.length+' producto'+(h.items.length!==1?'s':'')+'</span>'+
+        '<div class="hist-btns">'+
+          '<button class="btn-del-hist" onclick="eliminarHistorial('+idx+')">Eliminar</button>'+
+          '<button class="btn-repeat" onclick="abrirModal('+idx+')">Repetir</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('')+'</div>';
+}
+
+function eliminarHistorial(idx){historial.splice(idx,1);saveHist();renderHistorial();}
+
+/* ============================================================
+   MODAL — edit prices when repeating
+   ============================================================ */
+function abrirModal(idx){
+  var h=historial[idx];
+  modalItems=h.items.map(function(it){
+    return{name:it.name,qty:it.qty,price:it.price,unit:it.unit||'und',iva:it.iva||false,emoji:it.emoji};
+  });
+  document.getElementById('modalItems').innerHTML=modalItems.map(function(it,i){
+    var u=it.unit||'und';
+    var qL=u==='kg'?it.qty+'kg':it.qty+(it.qty>1?' unid.':' unid.');
+    return '<div class="modal-item">'+
+      '<div class="modal-item-emoji em">'+it.emoji+'</div>'+
+      '<div class="modal-item-info">'+
+        '<div class="modal-item-name">'+it.name+'</div>'+
+        '<div class="modal-item-qty">'+qL+(it.iva?' + IVA':'')+'</div>'+
+      '</div>'+
+      '<div class="modal-item-price">'+
+        '<span class="price-prefix">$</span>'+
+        '<input class="modal-price-inp" type="number" inputmode="decimal" min="0" step="0.01" value="'+it.price+'" id="mprice-'+i+'"/>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+  var ov=document.getElementById('modalOverlay');
+  ov.style.display='flex';
+  requestAnimationFrame(function(){requestAnimationFrame(function(){ov.classList.add('show');});});
+}
+
+function closeModal(){
+  var ov=document.getElementById('modalOverlay');
+  ov.classList.remove('show');
+  setTimeout(function(){ov.style.display='none';},300);
+}
+
+function modalBgClick(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
+
+function confirmarRepetir(){
+  items=modalItems.map(function(it,i){
+    var inp=document.getElementById('mprice-'+i);
+    var price=inp?parseFloat(inp.value)||0:it.price;
+    var u=it.unit||'und';
+    var sub=calcSubtotal(it.qty,price,u);
+    var total=applyIva(sub,it.iva||false);
+    return{id:Date.now()+Math.random(),name:it.name,qty:it.qty,price:price,
+      unit:u,sub:sub,total:total,iva:it.iva||false,emoji:it.emoji,done:false};
+  });
+  closeModal();render();showPage('compra');
+}
+
+/* ============================================================
+   PAGE NAVIGATION
+   ============================================================ */
+function showPage(p){
+  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active')});
+  document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('tab-'+p).classList.add('active');
+}
+
+/* ============================================================
+   KEYBOARD NAVIGATION
+   ============================================================ */
+document.getElementById('inp-name').addEventListener('keydown',function(e){
+  if(e.key==='Enter') document.getElementById('inp-qty').focus();
+});
+document.getElementById('inp-qty').addEventListener('keydown',function(e){
+  if(e.key==='Enter') document.getElementById('inp-price').focus();
+});
+document.getElementById('inp-price').addEventListener('keydown',function(e){
+  if(e.key==='Enter') addItem();
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+loadHist();
+renderHistorial();
+fetchTasa();
+
+</script>
+</body>
+</html>
