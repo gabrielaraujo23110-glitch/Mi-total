@@ -616,14 +616,14 @@ window.addEventListener('orientationchange',setRealVH);
             <label class="field-label" id="qty-label">Cantidad</label>
             <div class="mini-field-inner">
               <span class="mini-field-icon">#</span>
-              <input id="inp-qty" type="number" placeholder="1" min="0.01" step="1" inputmode="numeric"/>
+              <input id="inp-qty" type="text" placeholder="1" inputmode="numeric" pattern="[0-9]*"/>
             </div>
           </div>
           <div class="mini-field">
             <label class="field-label" id="price-label">Precio unit.</label>
             <div class="mini-field-inner">
               <span class="mini-field-icon">$</span>
-              <input id="inp-price" type="number" placeholder="0.00" min="0" step="0.01" inputmode="decimal"/>
+              <input id="inp-price" type="text" placeholder="0.00" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*"/>
             </div>
           </div>
         </div>
@@ -877,12 +877,19 @@ function fmtName(name,qty,unit){
 /* ============================================================
    ADD / DELETE / TOGGLE ITEMS
    ============================================================ */
+function parseNum(str){
+  // Works with both . and , as decimal separator (Safari iOS fix)
+  if(!str&&str!==0) return NaN;
+  var s=String(str).trim().replace(/[^0-9.,]/g,'').replace(',','.');
+  return parseFloat(s);
+}
+
 function addItem(){
   var name=document.getElementById('inp-name').value.trim();
-  var rawQ=parseFloat(document.getElementById('inp-qty').value);
+  var rawQ=parseNum(document.getElementById('inp-qty').value);
   var qty=isNaN(rawQ)?1:Math.max(0.01,rawQ);
   if(currentUnit==='und') qty=Math.max(1,Math.round(qty));
-  var price=parseFloat(document.getElementById('inp-price').value)||0;
+  var price=parseNum(document.getElementById('inp-price').value)||0;
   if(!name) return;
   var sub=calcSubtotal(qty,price,currentUnit);
   var total=applyIva(sub,ivaOn);
@@ -1189,7 +1196,7 @@ function abrirModal(idx){
       '</div>'+
       '<div class="modal-item-price">'+
         '<span class="price-prefix">$</span>'+
-        '<input class="modal-price-inp" type="number" inputmode="decimal" min="0" step="0.01" value="'+it.price+'" id="mprice-'+i+'"/>'+
+        '<input class="modal-price-inp" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" value="'+it.price+'" id="mprice-'+i+'"/>'+
       '</div>'+
     '</div>';
   }).join('');
@@ -1209,7 +1216,7 @@ function modalBgClick(e){if(e.target===document.getElementById('modalOverlay'))c
 function confirmarRepetir(){
   items=modalItems.map(function(it,i){
     var inp=document.getElementById('mprice-'+i);
-    var price=inp?parseFloat(inp.value)||0:it.price;
+    var price=inp?parseNum(inp.value)||0:it.price;
     var u=it.unit||'und';
     var sub=calcSubtotal(it.qty,price,u);
     var total=applyIva(sub,it.iva||false);
