@@ -498,6 +498,242 @@ body{
 }
 .btn-modal-ok:active{transform:scale(0.97)}
 
+
+/* ============================================================
+   ONBOARDING — slides deslizables, solo primera vez
+   ============================================================ */
+.ob-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:#1a1a1e;
+  display:flex;flex-direction:column;
+  transition:opacity .4s ease;
+}
+.ob-overlay.hiding{opacity:0;pointer-events:none}
+
+/* slides container */
+.ob-slides{
+  flex:1;display:flex;overflow:hidden;
+  position:relative;
+}
+.ob-track{
+  display:flex;
+  width:300%;
+  height:100%;
+  transition:transform .38s cubic-bezier(.4,0,.2,1);
+}
+.ob-slide{
+  width:33.333%;
+  height:100%;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:30px 28px;
+  text-align:center;
+  flex-shrink:0;
+}
+
+/* slide illustration circle */
+.ob-icon-wrap{
+  width:130px;height:130px;border-radius:50%;
+  background:rgba(16,185,129,0.1);
+  border:1.5px solid rgba(16,185,129,0.25);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:32px;
+  flex-shrink:0;
+}
+.ob-icon{font-size:56px;line-height:1}
+
+.ob-title{
+  font-size:24px;font-weight:700;
+  color:#fff;letter-spacing:-0.5px;
+  margin-bottom:14px;line-height:1.2;
+}
+.ob-desc{
+  font-size:15px;color:rgba(255,255,255,0.5);
+  line-height:1.65;max-width:280px;
+}
+.ob-desc strong{color:rgba(16,185,129,0.9);font-weight:600}
+
+/* dots */
+.ob-dots{
+  display:flex;align-items:center;justify-content:center;
+  gap:7px;padding:10px 0 4px;
+  flex-shrink:0;
+}
+.ob-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(255,255,255,0.18);
+  transition:all .25s ease;
+}
+.ob-dot.active{
+  width:22px;border-radius:4px;
+  background:#10b981;
+}
+
+/* bottom bar */
+.ob-bottom{
+  padding:16px 24px 36px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-shrink:0;
+}
+.ob-skip{
+  background:none;border:none;
+  font-family:inherit;font-size:14px;
+  color:rgba(255,255,255,0.3);
+  cursor:pointer;padding:8px;
+  -webkit-appearance:none;
+  flex-shrink:0;
+}
+.ob-next{
+  flex:1;padding:15px;
+  background:linear-gradient(135deg,#059669,#10b981);
+  color:#fff;border:none;border-radius:14px;
+  font-family:inherit;font-size:16px;font-weight:600;
+  cursor:pointer;-webkit-appearance:none;
+  box-shadow:0 4px 18px rgba(16,185,129,0.4);
+  transition:transform .15s,opacity .15s;
+}
+.ob-next:active{transform:scale(0.97);opacity:0.88}
+
+/* ============================================================
+   PRESUPUESTO MAXIMO
+   ============================================================ */
+
+/* Botón en la barra del BCV */
+.budget-btn{
+  background:rgba(16,185,129,0.12);
+  border:0.5px solid rgba(16,185,129,0.25);
+  border-radius:8px;padding:4px 9px;
+  color:rgba(16,185,129,0.8);
+  font-size:11px;font-weight:600;
+  cursor:pointer;font-family:inherit;
+  -webkit-appearance:none;white-space:nowrap;
+  transition:all .15s;
+}
+.budget-btn:active{background:rgba(16,185,129,0.25)}
+.budget-btn.active{
+  background:rgba(16,185,129,0.2);
+  border-color:rgba(16,185,129,0.5);
+  color:#10b981;
+}
+
+/* Barra de progreso dentro del total-card */
+.budget-bar-wrap{
+  margin-top:10px;
+  display:none;
+}
+.budget-bar-wrap.visible{display:block}
+.budget-bar-top{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:5px;
+}
+.budget-bar-label{font-size:11px;color:rgba(255,255,255,0.35)}
+.budget-bar-nums{font-size:11px;color:rgba(255,255,255,0.45);font-weight:500}
+.budget-track{
+  height:5px;border-radius:3px;
+  background:rgba(255,255,255,0.08);
+  overflow:hidden;
+}
+.budget-fill{
+  height:100%;border-radius:3px;
+  transition:width .4s ease, background .4s ease;
+  background:#10b981;
+  width:0%;
+}
+.budget-fill.warn{background:#f59e0b}
+.budget-fill.over{background:#ef4444}
+.budget-msg{
+  font-size:11px;margin-top:5px;
+  text-align:right;opacity:0;
+  transition:opacity .3s ease;
+}
+.budget-msg.visible{opacity:1}
+.budget-msg.warn{color:#f59e0b}
+.budget-msg.over{color:#ef4444}
+
+/* Modal de presupuesto */
+.budget-modal-overlay{
+  position:fixed;inset:0;z-index:400;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.75);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  opacity:0;pointer-events:none;
+  transition:opacity .25s ease;
+  padding:20px;
+}
+.budget-modal-overlay.show{opacity:1;pointer-events:all}
+.budget-modal{
+  width:100%;max-width:340px;
+  background:#1e1e28;
+  border:0.5px solid rgba(255,255,255,0.1);
+  border-radius:22px;
+  padding:24px 22px 22px;
+  transform:scale(0.92) translateY(10px);
+  transition:transform .28s cubic-bezier(.34,1.4,.64,1);
+}
+.budget-modal-overlay.show .budget-modal{transform:scale(1) translateY(0)}
+.budget-modal-icon{
+  width:52px;height:52px;border-radius:15px;
+  background:rgba(16,185,129,0.12);
+  border:0.5px solid rgba(16,185,129,0.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;margin-bottom:14px;
+}
+.budget-modal-title{
+  font-size:18px;font-weight:700;color:#fff;
+  margin-bottom:5px;letter-spacing:-0.3px;
+}
+.budget-modal-sub{
+  font-size:13px;color:rgba(255,255,255,0.38);
+  margin-bottom:20px;line-height:1.4;
+}
+.budget-inp-wrap{
+  position:relative;margin-bottom:14px;
+}
+.budget-inp-prefix{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  font-size:18px;font-weight:600;
+  color:rgba(255,255,255,0.3);pointer-events:none;
+}
+.budget-inp{
+  width:100%;background:rgba(255,255,255,0.06);
+  border:0.5px solid rgba(255,255,255,0.12);
+  border-radius:13px;padding:14px 14px 14px 32px;
+  font-family:inherit;font-size:22px;font-weight:700;
+  color:#fff;outline:none;-webkit-appearance:none;
+  transition:all .2s;
+}
+.budget-inp:focus{
+  border-color:rgba(16,185,129,0.6);
+  background:rgba(16,185,129,0.06);
+  box-shadow:0 0 0 3px rgba(16,185,129,0.1);
+}
+.budget-inp::placeholder{color:rgba(255,255,255,0.18)}
+.budget-modal-btns{display:flex;gap:9px}
+.budget-cancel{
+  flex:1;padding:13px;
+  background:rgba(255,255,255,0.06);
+  border:0.5px solid rgba(255,255,255,0.1);
+  border-radius:12px;color:rgba(255,255,255,0.55);
+  font-family:inherit;font-size:14px;font-weight:500;
+  cursor:pointer;-webkit-appearance:none;
+}
+.budget-clear{
+  padding:13px 16px;
+  background:rgba(220,70,70,0.1);
+  border:0.5px solid rgba(220,70,70,0.2);
+  border-radius:12px;color:rgba(220,70,70,0.7);
+  font-family:inherit;font-size:13px;font-weight:500;
+  cursor:pointer;-webkit-appearance:none;
+}
+.budget-save{
+  flex:2;padding:13px;
+  background:linear-gradient(135deg,#059669,#10b981);
+  border:none;border-radius:12px;color:#fff;
+  font-family:inherit;font-size:14px;font-weight:600;
+  cursor:pointer;-webkit-appearance:none;
+  box-shadow:0 3px 14px rgba(16,185,129,0.35);
+}
+.budget-save:active{transform:scale(0.97)}
 </style>
 <script>
 /* ============================================================
@@ -516,6 +752,74 @@ window.addEventListener('orientationchange',setRealVH);
 </head>
 <body>
 <div class="wallpaper"></div>
+
+<!-- ============================================================
+     ONBOARDING — 3 slides, solo primera vez
+     ============================================================ -->
+<div class="ob-overlay" id="obOverlay">
+
+  <!-- SLIDES -->
+  <div class="ob-slides">
+    <div class="ob-track" id="obTrack">
+
+      <!-- SLIDE 1: Bienvenida -->
+      <div class="ob-slide">
+        <div class="ob-icon-wrap">
+          <div class="ob-icon em">&#x1F6D2;</div>
+        </div>
+        <div class="ob-title">Bienvenido a<br>Mi Compra</div>
+        <div class="ob-desc">
+          Tu asistente de compras inteligente.<br>
+          Calcula tu total en <strong>d&oacute;lares y bol&iacute;vares</strong>
+          en tiempo real mientras vas por el mercado.
+        </div>
+      </div>
+
+      <!-- SLIDE 2: C&oacute;mo funciona -->
+      <div class="ob-slide">
+        <div class="ob-icon-wrap">
+          <div class="ob-icon em">&#x1F4B0;</div>
+        </div>
+        <div class="ob-title">Agrega y calcula</div>
+        <div class="ob-desc">
+          Escribe el producto, la cantidad y el precio.<br>
+          La app suma todo autom&aacute;ticamente y te muestra
+          el total en <strong>$ y Bs.</strong> con la tasa
+          <strong>BCV del d&iacute;a</strong>.
+        </div>
+      </div>
+
+      <!-- SLIDE 3: Historial -->
+      <div class="ob-slide">
+        <div class="ob-icon-wrap">
+          <div class="ob-icon em">&#x1F4CB;</div>
+        </div>
+        <div class="ob-title">Guarda tu historial</div>
+        <div class="ob-desc">
+          Cada compra se guarda autom&aacute;ticamente.<br>
+          La pr&oacute;xima vez puedes <strong>repetir la misma lista</strong>
+          y solo actualizar los precios.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DOTS -->
+  <div class="ob-dots">
+    <div class="ob-dot active" id="obDot0"></div>
+    <div class="ob-dot" id="obDot1"></div>
+    <div class="ob-dot" id="obDot2"></div>
+  </div>
+
+  <!-- BOTTOM -->
+  <div class="ob-bottom">
+    <button class="ob-skip" id="obSkip" onclick="obFinish()">Saltar</button>
+    <button class="ob-next" id="obNext" onclick="obNext()">Siguiente</button>
+  </div>
+
+</div>
+
 
 <!-- ============================================================
      SUCCESS OVERLAY
@@ -579,6 +883,7 @@ window.addEventListener('orientationchange',setRealVH);
       <span class="tasa-val" id="tasaVal"><span class="tasa-loading">buscando...</span></span>
       <span class="tasa-date" id="tasaDate"></span>
     </div>
+    <button class="budget-btn" id="budgetBtn" onclick="openBudgetModal()">&#x1F4B5; Presupuesto</button>
   </div>
 
   <!-- PAGE: COMPRA -->
@@ -668,6 +973,18 @@ window.addEventListener('orientationchange',setRealVH);
           <span class="total-bs-label">Bs.</span>
           <span class="total-bs-val" id="totalBsVal">0,00</span>
         </div>
+        <!-- BUDGET PROGRESS BAR -->
+        <div class="budget-bar-wrap" id="budgetBarWrap">
+          <div class="budget-bar-top">
+            <span class="budget-bar-label">Presupuesto</span>
+            <span class="budget-bar-nums" id="budgetBarNums">$0 / $0</span>
+          </div>
+          <div class="budget-track">
+            <div class="budget-fill" id="budgetFill"></div>
+          </div>
+          <div class="budget-msg" id="budgetMsg"></div>
+        </div>
+
         <div class="total-meta">
           <div class="meta-dot"></div>
           <span id="metaText">Agrega productos para comenzar</span>
@@ -1048,6 +1365,7 @@ function render(){
     :(items.length+' producto'+(items.length!==1?'s':'')+' en la lista');
 
   updateTotalBs(total);
+  updateBudgetBar();
 }
 
 /* ============================================================
@@ -1249,13 +1567,221 @@ document.getElementById('inp-price').addEventListener('keydown',function(e){
   if(e.key==='Enter') addItem();
 });
 
+
+/* ============================================================
+   ONBOARDING JS
+   ============================================================ */
+var obCurrent=0;
+var obTotal=3;
+
+function obGoTo(idx){
+  obCurrent=idx;
+  var track=document.getElementById('obTrack');
+  if(track) track.style.transform='translateX(-'+( idx*33.333)+'%)';
+  for(var i=0;i<obTotal;i++){
+    var dot=document.getElementById('obDot'+i);
+    if(dot) dot.classList.toggle('active',i===idx);
+  }
+  var nextBtn=document.getElementById('obNext');
+  if(nextBtn) nextBtn.textContent=idx===obTotal-1?'Empezar':'Siguiente';
+  var skipBtn=document.getElementById('obSkip');
+  if(skipBtn) skipBtn.style.visibility=idx===obTotal-1?'hidden':'visible';
+}
+
+function obNext(){
+  if(obCurrent<obTotal-1){
+    obGoTo(obCurrent+1);
+  } else {
+    obFinish();
+  }
+}
+
+function obFinish(){
+  var ov=document.getElementById('obOverlay');
+  if(!ov) return;
+  ov.classList.add('hiding');
+  setTimeout(function(){ov.style.display='none';},420);
+  try{localStorage.setItem('mc_onboarding_done','1');}catch(e){}
+}
+
+// Touch swipe support for slides
+(function(){
+  var slides=document.querySelector('.ob-slides');
+  if(!slides) return;
+  var startX=0,startY=0,moved=false;
+
+  slides.addEventListener('touchstart',function(e){
+    startX=e.touches[0].clientX;
+    startY=e.touches[0].clientY;
+    moved=false;
+  },{passive:true});
+
+  slides.addEventListener('touchmove',function(e){
+    var dx=e.touches[0].clientX-startX;
+    var dy=e.touches[0].clientY-startY;
+    if(!moved&&Math.abs(dy)>Math.abs(dx)) return;
+    moved=true;
+  },{passive:true});
+
+  slides.addEventListener('touchend',function(e){
+    if(!moved) return;
+    var dx=e.changedTouches[0].clientX-startX;
+    if(dx<-50&&obCurrent<obTotal-1) obGoTo(obCurrent+1);
+    else if(dx>50&&obCurrent>0) obGoTo(obCurrent-1);
+  },{passive:true});
+})();
+
+// Show only first time
+(function(){
+  var done=false;
+  try{done=localStorage.getItem('mc_onboarding_done')==='1';}catch(e){}
+  if(done){
+    var ov=document.getElementById('obOverlay');
+    if(ov) ov.style.display='none';
+  }
+})();
+
+
+/* ============================================================
+   PRESUPUESTO MAXIMO JS
+   ============================================================ */
+var budgetMax=0;
+
+function loadBudget(){
+  try{
+    var v=localStorage.getItem('mc_budget');
+    budgetMax=v?parseFloat(v)||0:0;
+    updateBudgetBtn();
+  }catch(e){}
+}
+
+function saveBudget(){
+  var inp=document.getElementById('budgetInp');
+  var val=parseNum(inp.value);
+  if(isNaN(val)||val<=0){
+    inp.focus();return;
+  }
+  budgetMax=val;
+  try{localStorage.setItem('mc_budget',String(val));}catch(e){}
+  closeBudgetModal();
+  updateBudgetBtn();
+  updateBudgetBar();
+}
+
+function clearBudget(){
+  budgetMax=0;
+  try{localStorage.removeItem('mc_budget');}catch(e){}
+  closeBudgetModal();
+  updateBudgetBtn();
+  updateBudgetBar();
+}
+
+function openBudgetModal(){
+  var inp=document.getElementById('budgetInp');
+  if(inp) inp.value=budgetMax>0?f(budgetMax):'';
+  var ov=document.getElementById('budgetModalOverlay');
+  if(!ov) return;
+  ov.style.display='flex';
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){ov.classList.add('show');});
+  });
+  setTimeout(function(){if(inp)inp.focus();},350);
+}
+
+function closeBudgetModal(){
+  var ov=document.getElementById('budgetModalOverlay');
+  if(!ov) return;
+  ov.classList.remove('show');
+  setTimeout(function(){ov.style.display='none';},280);
+}
+
+function budgetModalBgClick(e){
+  if(e.target===document.getElementById('budgetModalOverlay')) closeBudgetModal();
+}
+
+function updateBudgetBtn(){
+  var btn=document.getElementById('budgetBtn');
+  if(!btn) return;
+  if(budgetMax>0){
+    btn.textContent='\uD83D\uDCB5 $'+f(budgetMax);
+    btn.classList.add('active');
+  } else {
+    btn.innerHTML='&#x1F4B5; Presupuesto';
+    btn.classList.remove('active');
+  }
+}
+
+function updateBudgetBar(){
+  var wrap=document.getElementById('budgetBarWrap');
+  var fill=document.getElementById('budgetFill');
+  var nums=document.getElementById('budgetBarNums');
+  var msg=document.getElementById('budgetMsg');
+  if(!wrap||!fill||!nums||!msg) return;
+
+  var total=items.reduce(function(s,i){return s+i.total;},0);
+
+  if(budgetMax<=0){
+    wrap.classList.remove('visible');
+    return;
+  }
+
+  wrap.classList.add('visible');
+  var pct=Math.min((total/budgetMax)*100,100);
+  fill.style.width=pct+'%';
+  nums.textContent='$'+f(total)+' / $'+f(budgetMax);
+
+  // Color + message logic
+  fill.classList.remove('warn','over');
+  msg.classList.remove('visible','warn','over');
+
+  if(pct>=100){
+    fill.classList.add('over');
+    msg.textContent='\u26A0\uFE0F Superaste tu presupuesto por $'+f(total-budgetMax);
+    msg.classList.add('visible','over');
+  } else if(pct>=80){
+    fill.classList.add('warn');
+    msg.textContent='\u26A0\uFE0F Quedan $'+f(budgetMax-total)+' del presupuesto';
+    msg.classList.add('visible','warn');
+  }
+}
+
+// Enter key in budget input
+(function(){
+  var inp=document.getElementById('budgetInp');
+  if(inp) inp.addEventListener('keydown',function(e){
+    if(e.key==='Enter') saveBudget();
+  });
+})();
 /* ============================================================
    INIT
    ============================================================ */
 loadHist();
 renderHistorial();
 fetchTasa();
+loadBudget();
 
 </script>
+
+<!-- ============================================================
+     MODAL PRESUPUESTO MAXIMO
+     ============================================================ -->
+<div class="budget-modal-overlay" id="budgetModalOverlay" onclick="budgetModalBgClick(event)">
+  <div class="budget-modal">
+    <div class="budget-modal-icon em">&#x1F4B5;</div>
+    <div class="budget-modal-title">Presupuesto m&aacute;ximo</div>
+    <div class="budget-modal-sub">Define cu&aacute;nto puedes gastar hoy y la app te avisa cuando te acerques al l&iacute;mite.</div>
+    <div class="budget-inp-wrap">
+      <span class="budget-inp-prefix">$</span>
+      <input class="budget-inp" id="budgetInp" type="text"
+        inputmode="decimal" placeholder="0.00"
+        pattern="[0-9]*[.,]?[0-9]*"/>
+    </div>
+    <div class="budget-modal-btns">
+      <button class="budget-cancel" onclick="closeBudgetModal()">Cancelar</button>
+      <button class="budget-clear" onclick="clearBudget()">Quitar</button>
+      <button class="budget-save" onclick="saveBudget()">Guardar</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
